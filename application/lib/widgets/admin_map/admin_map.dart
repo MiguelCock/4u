@@ -4,8 +4,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../services/floor_view.dart';
-import '../../services/map_tile_config.dart';
 import '../floor_selector.dart';
+import '../map_tiles.dart';
 
 /// Below this zoom the admin map shows universities; from it, buildings.
 const double kMapBuildingsZoom = 15;
@@ -152,6 +152,7 @@ class _AdminMapState extends State<AdminMap> {
   void initState() {
     super.initState();
     _floor = widget.focusFloor;
+    AdminMapStyle.load();
     loadOnlySelectedFloor().then((value) {
       if (mounted) setState(() => _onlySelected = value);
     });
@@ -274,14 +275,17 @@ class _AdminMapState extends State<AdminMap> {
             },
           ),
           children: [
-            if (widget.showTiles)
-              TileLayer(
-                urlTemplate: kMapTileUrlTemplate,
-                userAgentPackageName: kMapUserAgentPackageName,
-              ),
+            if (widget.showTiles) const AdminTileLayer(),
             for (final layer in visible) ...layer.build(view),
           ],
         ),
+        if (widget.showTiles)
+          // Top left: the floor selector is top right, filters bottom left.
+          Positioned(
+            left: 8,
+            top: widget.controlsTop,
+            child: const MapStyleToggle(),
+          ),
         if (visible.any((layer) => layer.usesFloors))
           Positioned(
             right: 8,

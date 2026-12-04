@@ -275,15 +275,15 @@ An anchor point is a physical place (a door, an intersection, an elevator lobby)
 | 3 | **Floor** | "Floor 1" is the ground floor. |
 | 4 | **Location type** | Chosen first, by category, with a search box. It decides whether the point needs a name. |
 | 5 | **Name** | Appears once the type is chosen. What users choose and hear; required for destinations. "South entrance", not "Point 1", and **without the building**, which is removed. |
-| 6 | **Indoors** | Under a roof. Choose one of the two each time. |
+| 6 | **Indoors** | Under a roof. Remembered from your last point, with an orange note: check it, a plaza or a path is outdoors. |
 | 7 | **Outdoors** | In the open. |
 | 8 | **Lighting** | Optional. Explains dark photos. |
-| 9 | **Surface (optional)** | Tile, concrete… |
+| 9 | **Surface (optional)** | Pick from the list: tile, concrete, asphalt, paving stones… |
 | 10 | **Pick on map** | The most precise: aim with the pin's tip. |
 | 11 | **Use my location** | The phone's GPS, standing on the point, at ±8 m or better. |
 | 12 | **Create and add photos** | Saves it and opens its photos. Needs the position. |
 
-The form remembers your last point's university, building, type, floor, lighting and surface. It asks before saving within 3 m of another point, or a name on an in-between type.
+The form remembers your last point's university, building, type, floor, indoors or outdoors, lighting and surface, even when the list is filtered to a university. It asks before saving within 3 m of another point, or a name on an in-between type.
 
 <a id="photos"></a>
 
@@ -406,4 +406,4 @@ The card says how far from the route the raw and corrected positions were. The l
 | "Your starting point isn't connected" | Connect the points around the user. |
 | "Update required" | Install the newest APK. |
 
-Maps © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+The admin maps open on the satellite view; the button at the top left switches to the street map and back, and the choice is kept. Satellite imagery © Esri, Maxar, Earthstar Geographics. Maps © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The values of the last anchor point an admin created on this phone, so
 /// the next one starts from them: points are usually captured in a row
 /// along one corridor, with the same building, type, floor and conditions.
-/// The description, position and indoor/outdoor are never carried over: a
-/// remembered "indoor" marked plazas as indoor (Icesi, 2026-11-03).
+/// The description and position are never carried over. Indoor/outdoor is
+/// (asked for in the 0.6.2 field test), and the form shows a note to check
+/// it: a remembered "indoor" once marked plazas as indoor (Icesi,
+/// 2026-11-03).
 class CaptureDefaults {
   static const _key = 'capture_defaults_v1';
 
@@ -16,6 +18,7 @@ class CaptureDefaults {
   final int? floor;
   final String? lighting;
   final String? surface;
+  final bool? indoor;
 
   const CaptureDefaults({
     this.placeId,
@@ -24,6 +27,7 @@ class CaptureDefaults {
     this.floor,
     this.lighting,
     this.surface,
+    this.indoor,
   });
 
   Map<String, dynamic> toJson() => {
@@ -33,6 +37,7 @@ class CaptureDefaults {
     'floor': floor,
     'lighting': lighting,
     'surface': surface,
+    'indoor': indoor,
   };
 
   factory CaptureDefaults.fromJson(Map<String, dynamic> json) =>
@@ -43,6 +48,7 @@ class CaptureDefaults {
         floor: json['floor'] as int?,
         lighting: json['lighting'] as String?,
         surface: json['surface'] as String?,
+        indoor: json['indoor'] as bool?,
       );
 
   /// The saved defaults, or empty ones if none were saved or they can't be

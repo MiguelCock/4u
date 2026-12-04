@@ -122,7 +122,9 @@ class Run {
   async signIn() {
     await this.page.locator('input').nth(0).fill('ana@demo.example');
     await this.page.locator('input').nth(1).fill('demo-demo');
-    await this.click(this.t('loginButton'), 0, 3000);
+    // Before signing in the app is in Spanish (kDefaultLocale); the
+    // profile's language applies after.
+    await this.click('Iniciar sesión', 0, 3000);
     await this.accessibility();
   }
 
