@@ -275,15 +275,15 @@ Un punto de referencia es un lugar físico (una puerta, una intersección, el ve
 | 3 | **Piso** | "Piso 1" es la planta baja. |
 | 4 | **Tipo de lugar** | Se elige primero, por categoría, con buscador. Decide si el punto necesita nombre. |
 | 5 | **Nombre** | Aparece al elegir el tipo. Lo que los usuarios eligen y oyen; obligatorio en los destinos. "Entrada sur", no "Punto 1", y **sin el edificio**, que se quita. |
-| 6 | **Interior** | Bajo techo. Elige una de las dos cada vez. |
+| 6 | **Interior** | Bajo techo. Se recuerda de tu último punto, con una nota naranja: revísalo, una plazoleta o un sendero es exterior. |
 | 7 | **Exterior** | Al aire libre. |
 | 8 | **Iluminación** | Opcional. Explica las fotos oscuras. |
-| 9 | **Superficie (opcional)** | Baldosa, concreto… |
+| 9 | **Superficie (opcional)** | Elige de la lista: baldosa, concreto, asfalto, adoquín… |
 | 10 | **Elegir en el mapa** | Lo más preciso: apunta con la punta del pin. |
 | 11 | **Usar mi ubicación** | El GPS del teléfono, parado en el punto, con ±8 m o mejor. |
 | 12 | **Crear y agregar fotos** | Lo guarda y abre sus fotos. Necesita la posición. |
 
-El formulario recuerda la universidad, el edificio, el tipo, el piso, la iluminación y la superficie de tu último punto. Pregunta antes de guardar a menos de 3 m de otro punto, o un nombre en un tipo intermedio.
+El formulario recuerda la universidad, el edificio, el tipo, el piso, interior o exterior, la iluminación y la superficie de tu último punto, también con la lista filtrada a una universidad. Pregunta antes de guardar a menos de 3 m de otro punto, o un nombre en un tipo intermedio.
 
 <a id="photos"></a>
 
@@ -406,4 +406,4 @@ La tarjeta dice qué tan lejos de la ruta estuvieron la posición sin corregir y
 | "Tu punto de partida no está conectado" | Conecta los puntos alrededor del usuario. |
 | "Actualización necesaria" | Instala el APK más nuevo. |
 
-Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+Los mapas de administración abren en vista satelital; el botón de arriba a la izquierda cambia al mapa de calles y vuelve, y la elección se guarda. Imágenes satelitales © Esri, Maxar, Earthstar Geographics. Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).

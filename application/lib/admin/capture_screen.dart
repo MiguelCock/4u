@@ -17,6 +17,7 @@ import '../services/location_types.dart';
 import '../widgets/floor_field.dart';
 import '../widgets/guardrail_dialogs.dart';
 import '../widgets/location_type_field.dart';
+import '../widgets/surface_field.dart';
 import '../services/geo_utils.dart';
 import '../services/initial_choice.dart';
 
@@ -42,7 +43,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
   final _mapApi = MapManagementApi();
   final _locationService = LocationService();
   final _descriptionController = TextEditingController();
-  final _surfaceController = TextEditingController();
+  String? _surface;
 
   List<Map<String, dynamic>> _places = [];
   List<Map<String, dynamic>> _buildingsAll = [];
@@ -62,8 +63,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Position? _gpsFix;
   Position? _livePosition;
   StreamSubscription<Position>? _positionSubscription;
-  // Asked every time: remembering it marked plazas as indoor.
+  // Remembered from the last point (asked for in the 0.6.2 field test), with
+  // a note to check it: remembering it once marked plazas as indoor.
   bool? _indoor;
+  bool _indoorRemembered = false;
   List<Map<String, dynamic>> _anchors = [];
   String? _lighting;
   bool _loading = true;
@@ -126,10 +129,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
             widget.initialPlaceId ?? defaults.placeId,
           );
         }
+        // The last building, also under a university filter, as long as
+        // it belongs to that university (initialChoice ignores it if not).
         _applyBuildingFilter(
-          preferredBuildingId:
-              widget.initialBuildingId ??
-              (widget.initialPlaceId == null ? defaults.buildingId : null),
+          preferredBuildingId: widget.initialBuildingId ?? defaults.buildingId,
         );
         _applyRememberedValues(defaults);
       });
@@ -159,8 +162,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
     if (const ['bright', 'moderate', 'dim'].contains(defaults.lighting)) {
       _lighting = defaults.lighting;
     }
-    final surface = defaults.surface;
-    if (surface != null) _surfaceController.text = surface;
+    _surface = defaults.surface;
+    final indoor = defaults.indoor;
+    if (indoor != null) {
+      _indoor = indoor;
+      _indoorRemembered = true;
+    }
   }
 
   int get _selectedBuildingFloors =>
@@ -267,7 +274,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     });
 
     try {
-      final surface = _surfaceController.text.trim();
+      final surface = _surface;
       final result = await _mapApi.post('/anchor-points', {
         'building_id': _selectedBuildingId,
         'location_type_id': typeId,
@@ -283,7 +290,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
         'metadata': {
           'indoor': _indoor,
           'lighting': _lighting,
-          'surface': surface.isEmpty ? null : surface,
+          'surface': surface,
         },
       });
       final id = (result as List).first['id'] as String;
@@ -293,7 +300,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
         locationTypeId: typeId,
         floor: _floor,
         lighting: _lighting,
-        surface: surface.isEmpty ? null : surface,
+        surface: surface,
+        indoor: _indoor,
       ).save();
       // Unnamed in-between points are announced by their type instead.
       final displayName = description.isNotEmpty
@@ -383,7 +391,6 @@ class _CaptureScreenState extends State<CaptureScreen> {
   void dispose() {
     _positionSubscription?.cancel();
     _descriptionController.dispose();
-    _surfaceController.dispose();
     super.dispose();
   }
 
@@ -500,12 +507,25 @@ class _CaptureScreenState extends State<CaptureScreen> {
                         ),
                       ],
                       selected: _indoor == null ? <bool>{} : {_indoor!},
-                      onSelectionChanged: (selection) => setState(
-                        () => _indoor = selection.isEmpty
-                            ? null
-                            : selection.first,
-                      ),
+                      onSelectionChanged: (selection) => setState(() {
+                        _indoor = selection.isEmpty ? null : selection.first;
+                        _indoorRemembered = false;
+                      }),
                     ),
+                    if (_indoorRemembered && _indoor != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.captureIndoorRemembered,
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? Colors.orange.shade300
+                                : Colors.deepOrange.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String?>(
                       initialValue: _lighting,
@@ -533,12 +553,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
                       onChanged: (value) => setState(() => _lighting = value),
                     ),
                     const SizedBox(height: 12),
-                    TextField(
-                      controller: _surfaceController,
-                      decoration: InputDecoration(
-                        labelText: l10n.commonSurfaceLabel,
-                        helperText: l10n.commonSurfaceHelper,
-                      ),
+                    SurfaceField(
+                      value: _surface,
+                      onChanged: (value) => setState(() => _surface = value),
                     ),
                     const SizedBox(height: 12),
                     Text(

@@ -16,6 +16,12 @@ Each release's section becomes its GitHub release description (`.github/workflow
 - **More frequent updates while walking:** the "steps to go" update now comes about every 12 seconds instead of 25.
 - **Step counts match a careful walk:** distances are counted with a 0.5 m step instead of 0.7 m, so "about 40 steps" is closer to what you really walk.
 
+### Changed
+
+- **Admin maps show the satellite view:** placing an anchor point on its real spot is easier on the photo of the campus. A button switches to the street map and back.
+- **Surface is picked from a list** when creating or editing an anchor point, like the place type. Older typed values are kept.
+- **The capture form remembers more:** the last building even when the list is filtered to a university, and indoors or outdoors, with an orange note to check it.
+
 ### Fixed
 
 - **Standing still is recognised again:** when you stop, for example to turn and find your way, the position no longer drifts and then jumps when the camera next recognises a place. Walking with a late GPS reading is no longer taken for stopping either (#310).

@@ -12,6 +12,7 @@ import '../services/anchor_indexing.dart';
 import '../services/api_error_messages.dart';
 import '../services/capture_checks.dart';
 import '../services/destinations.dart';
+import '../widgets/surface_field.dart';
 import '../widgets/floor_field.dart';
 import '../widgets/guardrail_dialogs.dart';
 import '../widgets/location_type_field.dart';
@@ -50,7 +51,7 @@ class _EditAnchorPointScreenState extends State<EditAnchorPointScreen> {
   final _mapApi = MapManagementApi();
   final _aiTrainingApi = AiTrainingApi();
   late final TextEditingController _descriptionController;
-  late final TextEditingController _surfaceController;
+  String? _surface;
   late LatLng _position;
   late final LatLng _originalPosition;
   late int _floor;
@@ -92,9 +93,8 @@ class _EditAnchorPointScreenState extends State<EditAnchorPointScreen> {
         widget.anchorPoint['metadata'] as Map<String, dynamic>? ?? {};
     _indoor = metadata['indoor'] as bool? ?? true;
     _lighting = metadata['lighting'] as String?;
-    _surfaceController = TextEditingController(
-      text: metadata['surface'] as String? ?? '',
-    );
+    final surface = (metadata['surface'] as String?)?.trim();
+    _surface = surface == null || surface.isEmpty ? null : surface;
     _original = {
       'location_description': widget.anchorPoint['location_description'],
       'latitude': widget.anchorPoint['latitude'],
@@ -255,7 +255,6 @@ class _EditAnchorPointScreenState extends State<EditAnchorPointScreen> {
     });
 
     try {
-      final surface = _surfaceController.text.trim();
       final changes = changedFields(_original, {
         'location_description': description.isEmpty ? null : description,
         'latitude': _position.latitude,
@@ -266,7 +265,7 @@ class _EditAnchorPointScreenState extends State<EditAnchorPointScreen> {
         'metadata': {
           'indoor': _indoor,
           'lighting': _lighting,
-          'surface': surface.isEmpty ? null : surface,
+          'surface': _surface,
         },
       });
       // The phone's GPS altitude was for where the point was captured.
@@ -365,7 +364,6 @@ class _EditAnchorPointScreenState extends State<EditAnchorPointScreen> {
   void dispose() {
     _watchTimer?.cancel();
     _descriptionController.dispose();
-    _surfaceController.dispose();
     super.dispose();
   }
 
@@ -443,12 +441,9 @@ class _EditAnchorPointScreenState extends State<EditAnchorPointScreen> {
                 onChanged: (value) => setState(() => _lighting = value),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _surfaceController,
-                decoration: InputDecoration(
-                  labelText: l10n.commonSurfaceLabel,
-                  helperText: l10n.commonSurfaceHelper,
-                ),
+              SurfaceField(
+                value: _surface,
+                onChanged: (value) => setState(() => _surface = value),
               ),
               const SizedBox(height: 12),
               Text(

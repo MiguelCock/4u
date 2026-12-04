@@ -10,10 +10,10 @@ import '../services/floor_view.dart';
 import '../services/geo_utils.dart' show anchorPosition, routeCorners;
 import '../services/location_types.dart' show anchorLabel;
 import '../services/map_tap.dart';
-import '../services/map_tile_config.dart';
 import '../services/route_error.dart';
 import '../services/route_points.dart';
 import '../widgets/floor_selector.dart';
+import '../widgets/map_tiles.dart';
 import '../theme/admin_palette.dart';
 
 /// Admin: one navigation session on a map, for checking how the GPS
@@ -56,6 +56,7 @@ class _SessionTrackingScreenState extends State<SessionTrackingScreen> {
   @override
   void initState() {
     super.initState();
+    AdminMapStyle.load();
     _load();
   }
 
@@ -447,10 +448,7 @@ class _SessionTrackingScreenState extends State<SessionTrackingScreen> {
                     onTap: (_, latLng) => _onTap(latLng),
                   ),
                   children: [
-                    TileLayer(
-                      urlTemplate: kMapTileUrlTemplate,
-                      userAgentPackageName: kMapUserAgentPackageName,
-                    ),
+                    const AdminTileLayer(),
                     PolylineLayer(
                       polylines: [
                         // Stretches away from the selected floor are faint.
@@ -554,6 +552,11 @@ class _SessionTrackingScreenState extends State<SessionTrackingScreen> {
                 if (errorCard != null)
                   Positioned(left: 8, top: 8, right: 8, child: errorCard),
                 Positioned(left: 8, bottom: 8, right: 80, child: _legend(l10n)),
+                Positioned(
+                  left: 8,
+                  top: errorCard == null ? 8 : 88,
+                  child: const MapStyleToggle(),
+                ),
                 if (_floor != null)
                   Positioned(
                     right: 8,

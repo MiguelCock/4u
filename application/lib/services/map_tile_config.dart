@@ -8,3 +8,11 @@
 const String kMapTileUrlTemplate =
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const String kMapUserAgentPackageName = 'io.github.miguelcock.eyes4u';
+
+/// Esri World Imagery, the satellite background of the admin maps (no key
+/// needed; the credit must be shown, see MapStyleToggle).
+const String kSatelliteTileUrlTemplate =
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const String kSatelliteAttribution =
+    'Esri, Maxar, Earthstar Geographics, GIS User Community';
+const String kStreetsAttribution = '© OpenStreetMap contributors';
