@@ -224,7 +224,7 @@ Single Flutter codebase serving two roles from the root README's design: `user` 
 
 ## After the Icesi tests of 2026-11-05 (`docs/TUNING.md` §10)
 
-- **What trusts the heading:** `HeadingTracker.gpsCourse` ignores a course without accuracy ≤ 12 m and 3 m really moved in 5 s (`RecentFixes` in `geo_utils.dart`). A gyro heading stays trusted 120 s after its last anchor.
+- **What trusts the heading:** `HeadingTracker.gpsCourse` ignores a course without accuracy ≤ 12 m and 3 m really moved in 5 s (`RecentFixes` in `geo_utils.dart`). A gyro heading stays trusted 120 s after its last anchor. The trip's first anchor is taken at once only if the course is within 45° of the current heading or the compass; otherwise the course must stay steady for 10 s, then the heading snaps to it (EAFIT, 2026-12-04: GPS still settling reported walking south for 10 s while the user walked west, and guidance said "turn right").
 - **Stall:** `_checkStall` (`LegProgress.stalled`, `lib/user/leg_progress.dart`, with `isStalled`: no 3 m of progress in 20 s, no trusted heading) speaks one direction by compass (`_speakCompassDirection`, to the stretch's own bearing, never corners), else `navKeepWalking`. A trip starting at a non-hallway point does the same right away. Logged as `stall`.
 - **Keep running:** `wakelock_plus` while `NavigationScreen` is open; `app_paused` / `app_resumed` events, repeating the instruction on resuming.
 - **Skips:** `maySkipTo`. **Stale fixes:** older than 15 s advance nothing, and at 25 s it says so once and calls `LocationService.restart()`. The stream now delivers fixes with `distanceFilter: 0`, so a fix's age means something while standing still.

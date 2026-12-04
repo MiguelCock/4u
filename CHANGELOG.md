@@ -13,6 +13,7 @@ Each release's section becomes its GitHub release description (`.github/workflow
 ### Fixed
 
 - **Standing still is recognised again:** when you stop, for example to turn and find your way, the position no longer drifts and then jumps when the camera next recognises a place. Walking with a late GPS reading is no longer taken for stopping either (#310).
+- **No more "turn right" while walking straight at the start of a trip:** while the GPS is still settling it can report the wrong walking direction for a few seconds. Guidance now waits until that direction agrees with the phone's compass or stays steady for 10 s before trusting it.
 
 ## [0.6.1] - 2026-11-23
 

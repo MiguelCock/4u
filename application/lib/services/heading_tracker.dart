@@ -23,6 +23,8 @@ class HeadingTracker {
     this.minCourseAccuracy = 12,
     this.minCourseMoved = 3,
     this.reliableFor = const Duration(seconds: 120),
+    this.firstAnchorAgreeDegrees = 45,
+    this.firstAnchorConfirmFor = const Duration(seconds: 10),
   });
 
   /// How fast a steady walking course pulls the heading.
@@ -52,6 +54,20 @@ class HeadingTracker {
   /// With a gyroscope, how long a walking anchor keeps the heading trusted.
   final Duration reliableFor;
 
+  /// The trip's first walking anchor, with a gyroscope, is taken at once
+  /// only if the course is within this (degrees) of the current heading or
+  /// of the compass. Otherwise the course must stay steady (within
+  /// [maxCourseSpread]) for [firstAnchorConfirmFor] before it counts.
+  ///
+  /// At EAFIT (trip 3f587672, 2026-12-04) the GPS was still settling for
+  /// the first 10 s: its fixes moved 6 m south, course 178-197°, while the
+  /// user walked west (route 271°, compass ~280°, gyro still). Anchoring on
+  /// that turned the heading to ~200° and guidance said "turn right" while
+  /// the user walked straight. Before the first anchor the heading isn't
+  /// trusted, so waiting only delays turn feedback a few seconds.
+  final double firstAnchorAgreeDegrees;
+  final Duration firstAnchorConfirmFor;
+
   double? _heading;
   bool _hasGyro = false;
   List<double>? _gravity;
@@ -60,6 +76,10 @@ class HeadingTracker {
   DateTime? _lastGps;
   DateTime? _gpsAnchoredAt;
   final List<({double course, DateTime at})> _courses = [];
+
+  /// A course disagreeing with the heading before the first anchor: where
+  /// the steady run started, and its direction.
+  ({double course, DateTime at})? _disagreeing;
 
   /// Without a gyroscope: the last compass reading (true north), and how
   /// far it was from the walking direction last time both were known.
@@ -185,7 +205,26 @@ class HeadingTracker {
         (accuracy != null && accuracy > minCourseAccuracy) ||
         (movedMeters != null && movedMeters < minCourseMoved)) {
       _courses.clear();
+      _disagreeing = null;
       return;
+    }
+    if (_hasGyro && _heading != null && _gpsAnchoredAt == null) {
+      if (!_firstCourseAgrees(course)) {
+        final run = _disagreeing;
+        if (run == null ||
+            signedTurn(run.course, course).abs() > maxCourseSpread) {
+          _disagreeing = (course: course, at: at);
+          _courses.clear();
+          return;
+        }
+        if (at.difference(run.at) < firstAnchorConfirmFor) return;
+        // Steady long enough: the start direction was wrong, not the GPS.
+        _disagreeing = null;
+        _gpsAnchoredAt = at;
+        _heading = course;
+        return;
+      }
+      _disagreeing = null;
     }
     _courses.add((course: course, at: at));
     _courses.removeWhere(
@@ -220,6 +259,15 @@ class HeadingTracker {
       dt > const Duration(seconds: 2) ? const Duration(seconds: 2) : dt,
       gpsTimeConstant,
     );
+  }
+
+  bool _firstCourseAgrees(double course) {
+    if (signedTurn(_heading!, course).abs() <= firstAnchorAgreeDegrees) {
+      return true;
+    }
+    final compass = _lastCompass;
+    return compass != null &&
+        signedTurn(compass, course).abs() <= firstAnchorAgreeDegrees;
   }
 
   void _pull(double target, Duration dt, Duration timeConstant) {
