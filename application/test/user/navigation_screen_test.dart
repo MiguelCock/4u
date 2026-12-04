@@ -281,10 +281,10 @@ void main() {
     expect(t.voice.said, [
       t.l10n.navStartingTo('Biblioteca'),
       t.l10n.navAnnouncementCameraDisclosure,
-      'Camina hacia adelante unos 50 pasos. Te avisaré si vas en otra '
+      'Camina hacia adelante unos 70 pasos. Te avisaré si vas en otra '
           'dirección.',
-      'En unos 8 pasos, gira a la derecha.',
-      'Gira a la derecha y camina unos 45 pasos.',
+      'En unos 10 pasos, gira a la derecha.',
+      'Gira a la derecha y camina unos 70 pasos.',
       t.l10n.navArrivedFinished('Biblioteca'),
       '¿Cómo te fue?',
     ]);
@@ -356,12 +356,12 @@ void main() {
     expect(t.voice.said, [
       t.l10n.navStartingTo('Biblioteca'),
       t.l10n.navAnnouncementCameraDisclosure,
-      'Camina hacia adelante unos 50 pasos. Te avisaré si vas en otra '
+      'Camina hacia adelante unos 70 pasos. Te avisaré si vas en otra '
           'dirección.',
-      'Atención: ascensor en unos 8 pasos.',
+      'Atención: ascensor en unos 10 pasos.',
       'Toma el ascensor hasta el piso 2. Te avisaré cuando llegues.',
       t.l10n.navFloorReached(2),
-      'Gira a la derecha y camina unos 45 pasos.',
+      'Gira a la derecha y camina unos 70 pasos.',
       t.l10n.navArrivedFinished('Biblioteca'),
       '¿Cómo te fue?',
     ]);
@@ -387,13 +387,13 @@ void main() {
     expect(t.voice.said, [
       t.l10n.navStartingTo('Biblioteca'),
       t.l10n.navAnnouncementCameraDisclosure,
-      'Camina hacia adelante unos 50 pasos. Te avisaré si vas en otra '
+      'Camina hacia adelante unos 70 pasos. Te avisaré si vas en otra '
           'dirección.',
-      'Atención: ascensor en unos 8 pasos.',
+      'Atención: ascensor en unos 10 pasos.',
       'Toma el ascensor hasta el piso 2. ${t.l10n.navFloorNoSensor}',
       t.l10n.navFloorTimeout(2),
       t.l10n.homeSearchingLocation, // standing still all along
-      'Gira a la derecha y camina unos 45 pasos.',
+      'Gira a la derecha y camina unos 70 pasos.',
     ]);
     expect(t.events('floor_timeout'), hasLength(1));
     await t.close(tester);
@@ -412,7 +412,7 @@ void main() {
     expect(t.voice.said, [
       t.l10n.navStartingTo('Biblioteca'),
       t.l10n.navAnnouncementCameraDisclosure,
-      'Camina hacia adelante unos 50 pasos. Te avisaré si vas en otra '
+      'Camina hacia adelante unos 70 pasos. Te avisaré si vas en otra '
           'dirección.',
       t.l10n.navArrivedFinished('Biblioteca'),
       '¿Cómo te fue?',
@@ -431,13 +431,15 @@ void main() {
     // Some progress (so it isn't a stall), then back past the start.
     await t.walkTo(tester, 6.20010, -75.5800, heading: 0, steps: 5);
     await t.walkTo(tester, 6.19995, -75.5800, heading: 180, steps: 8);
-    await t.run(tester, seconds: 10);
+    // Still walking away (standing still would be "you've stopped").
+    await t.walkTo(tester, 6.19980, -75.5800, heading: 180, steps: 10);
 
     expect(t.voice.said, [
       t.l10n.navStartingTo('Biblioteca'),
       t.l10n.navAnnouncementCameraDisclosure,
-      'Camina hacia adelante unos 50 pasos. Te avisaré si vas en otra '
+      'Camina hacia adelante unos 70 pasos. Te avisaré si vas en otra '
           'dirección.',
+      'Vas bien, faltan unos 50 pasos.',
       t.l10n.navMovingAway,
     ]);
     await t.close(tester);

@@ -9,6 +9,12 @@ Each release's section becomes its GitHub release description (`.github/workflow
 ### Added
 
 - **Indoors, planned (0.7.0):** a design for guiding from a building's entrance to a classroom seat, with scanned maps of each room and obstacle warnings. Nothing changes in the app yet. See [docs/decisions/i1-indoor-module.md](docs/decisions/i1-indoor-module.md).
+- **The app says when you stop:** about 5 seconds after you stop walking it says "You've stopped" and what to do next, and again every 10 seconds while you stay still. It no longer gives turn corrections or progress updates while you stand.
+
+### Changed
+
+- **More frequent updates while walking:** the "steps to go" update now comes about every 12 seconds instead of 25.
+- **Step counts match a careful walk:** distances are counted with a 0.5 m step instead of 0.7 m, so "about 40 steps" is closer to what you really walk.
 
 ### Fixed
 

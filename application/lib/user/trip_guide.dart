@@ -13,6 +13,7 @@ import '../voice/trip_announcer.dart';
 import 'drift_watch.dart';
 import 'leg_progress.dart';
 import 'route_progress.dart';
+import 'stop_detector.dart';
 import 'trip_log.dart';
 
 /// Location type of a hallway: a trip starting anywhere else gets the
@@ -20,11 +21,11 @@ import 'trip_log.dart';
 const int _kHallwayType = 10;
 
 /// With no progress, "keep walking" at most this often.
-const Duration _kQuietBeforeKeepWalking = Duration(seconds: 30);
+const Duration _kQuietBeforeKeepWalking = Duration(seconds: 15);
 
 /// The periodic "N meters ahead" update is skipped if anything else was
 /// said this recently, so it never piles onto a turn instruction.
-const Duration _kQuietBeforePeriodic = Duration(seconds: 10);
+const Duration _kQuietBeforePeriodic = Duration(seconds: 5);
 
 /// A GPS fix this old advances nothing; this old, it's announced and the
 /// stream restarted. A trip ran on a 4-minute-old fix (Icesi, 2026-11-04).
@@ -41,6 +42,13 @@ const double _kDriftEndMeters = 6;
 
 /// A drift cue waits if anything was said this recently.
 const Duration _kQuietBeforeDrift = Duration(seconds: 4);
+
+/// While the user stands still, "you've stopped" and the next step again
+/// this often (the field test asked for 10 s).
+const Duration _kStopRepeat = Duration(seconds: 10);
+
+/// "You've stopped" waits if anything was said this recently.
+const Duration _kQuietBeforeStop = Duration(seconds: 3);
 
 /// Turn-by-turn guidance for one trip (#269): reaching corners, floor
 /// changes and arrival, face-then-walk cues, the stall check, stale GPS and
@@ -122,6 +130,13 @@ class TripGuide {
   }
 
   final _drift = DriftWatch();
+  final _stop = StopDetector();
+  bool _wasStopped = false;
+  DateTime? _stopSaidAt;
+
+  /// Whether the user is standing still (see StopDetector): logged as
+  /// `guidance: stopped`.
+  bool get stopped => _stop.stopped(clock.now());
 
   /// A new leg (or the same one, measured again): progress and drift start
   /// over.
@@ -226,6 +241,13 @@ class TripGuide {
     final here = _position();
     if (here == null) return;
     final fix = _lastFix();
+    if (fix != null) {
+      _stop.fix(
+        at: LatLng(fix.latitude, fix.longitude),
+        speed: fix.speed,
+        time: fix.timestamp,
+      );
+    }
     final fixAge = fix == null
         ? Duration.zero
         : clock.now().difference(fix.timestamp);
@@ -239,6 +261,19 @@ class TripGuide {
     }
 
     if (_route.needsStartCue) _speakStartCue(here);
+    final now = clock.now();
+    if (_stop.stopped(now)) {
+      // No turn corrections, drift or stall cues to someone standing still.
+      _whileStopped(here, now);
+      return;
+    }
+    if (_wasStopped) {
+      _wasStopped = false;
+      _stopSaidAt = null;
+      _log.event('walking_again');
+      // Off-course samples from before the stop don't count.
+      _guidance.reset(now: now, walking: _guidance.walking);
+    }
     _checkStall(here);
     _checkDrift(here);
 
@@ -253,7 +288,6 @@ class TripGuide {
         : guidanceBearing(here, segmentStart, target);
     lastTargetDistance = haversineMeters(here, target);
     lastTurn = signedTurn(heading, lastTargetBearing!);
-    final now = clock.now();
     final cue = _guidance.update(
       turn: lastTurn!,
       metersToTarget: lastTargetDistance!,
@@ -272,6 +306,51 @@ class TripGuide {
       case null:
         break;
     }
+  }
+
+  /// Standing still: "You've stopped. When you're ready, go straight about
+  /// 40 steps", about 5 s after stopping, then every [_kStopRepeat].
+  void _whileStopped(LatLng here, DateTime now) {
+    if (!_wasStopped) {
+      _wasStopped = true;
+      _log.event('stopped');
+    }
+    if (_route.next >= _waypoints.length) return;
+    final said = _stopSaidAt;
+    if (said != null && now.difference(said) < _kStopRepeat) return;
+    final spoken = _announcer.lastSpokenAt;
+    if (spoken != null && now.difference(spoken) < _kQuietBeforeStop) return;
+    _stopSaidAt = now;
+    final instruction = _nextStepWords(here);
+    _speak(
+      _l10n().navStopped(
+        '${instruction[0].toLowerCase()}${instruction.substring(1)}',
+      ),
+      cueType: 'stopped',
+    );
+  }
+
+  /// What to do to carry on from [here]: turn (by the heading, else the
+  /// compass) and walk, or go straight, with the steps to the next stop.
+  String _nextStepWords(LatLng here) {
+    final l10n = _l10n();
+    final target = _waypoints[_route.next].point;
+    final steps = roundSteps(haversineMeters(here, target));
+    // Without a trusted heading, the compass, as the stall check does.
+    final compass = _compass.value;
+    final heading =
+        reliableHeading() ??
+        (compass == null ? null : trueHeading(compass, declination));
+    if (heading == null) return l10n.navContinueStraightSteps(steps);
+    final from = _segmentStart();
+    final bearing = from == null
+        ? bearingDegrees(here, target)
+        : guidanceBearing(here, from, target);
+    final turn = signedTurn(heading, bearing);
+    if (turn.abs() <= TurnGuidance.alignedDegrees) {
+      return l10n.navContinueStraightSteps(steps);
+    }
+    return legWords(l10n, TurnCue.from(turn), steps);
   }
 
   /// The heading, only when it can be trusted (see HeadingTracker.reliable).
@@ -544,6 +623,7 @@ class TripGuide {
     if (!guiding || arrived) return;
     if (!_guidance.walking || _route.next >= _waypoints.length) return;
     if (_route.waitingForFloor) return;
+    if (_stop.stopped(clock.now())) return;
     final lastSpoken = _announcer.lastSpokenAt;
     if (lastSpoken != null &&
         clock.now().difference(lastSpoken) < _kQuietBeforePeriodic) {

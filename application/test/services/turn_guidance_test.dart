@@ -16,9 +16,9 @@ void main() {
 
     test('distances are spoken as steps, coarser as they grow', () {
       expect(roundSteps(0.3), 1);
-      expect(roundSteps(4.2), 6);
-      expect(roundSteps(28), 40);
-      expect(roundSteps(84), 120);
+      expect(roundSteps(4.2), 8);
+      expect(roundSteps(14), 30);
+      expect(roundSteps(84), 170);
     });
 
     test('a turn above 150 degrees is "turn around"', () {
@@ -41,7 +41,7 @@ void main() {
       expect(g.update(turn: 5, metersToTarget: 15, now: at(2000)), isNull);
       final walk = g.update(turn: 4, metersToTarget: 15, now: at(2600));
       expect(walk, isA<StartWalkingCue>());
-      expect((walk as StartWalkingCue).steps, 20);
+      expect((walk as StartWalkingCue).steps, 30);
       expect(g.walking, isTrue);
     });
 

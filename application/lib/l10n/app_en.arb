@@ -761,6 +761,8 @@
 
   "navKeepWalking": "Keep walking forward, about {steps} steps. If you can't go on, ask for help or end the route.",
   "@navKeepWalking": {"placeholders": {"steps": {"type": "int"}}},
+  "navStopped": "You've stopped. When you're ready, {instruction}",
+  "@navStopped": {"placeholders": {"instruction": {"type": "String"}}},
 
   "mapConflictTitle": "Another admin changed this point",
   "mapConflictBody": "Since you opened \"{name}\", someone else changed:",

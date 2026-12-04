@@ -64,7 +64,7 @@ class _Trip {
       l10n: () => lookupAppLocalizations(const Locale('es')),
       position: () => here,
       raw: () => here,
-      lastFix: () => _fix(here),
+      lastFix: () => _fix(here, speed),
       barometerSeen: () => false,
       startTypeId: () => null,
       pathLoaded: () => true,
@@ -84,12 +84,16 @@ class _Trip {
   late final TripGuide guide;
   final said = <String>[];
   LatLng here = _at(0);
+
+  /// GPS speed: walking sets about a metre a second, standing sets 0.
+  double speed = 0;
   int arrivals = 0;
 
   /// Walks to [to] in steps of about a metre a second, guiding every half
   /// second, the way the screen's timers do.
   void walk(FakeAsync async, LatLng to, {int seconds = 1}) {
     final from = here;
+    speed = from == to ? 0 : 1;
     for (var i = 1; i <= seconds * 2; i++) {
       final t = i / (seconds * 2);
       here = LatLng(
@@ -105,7 +109,7 @@ class _Trip {
       walk(async, here, seconds: seconds);
 }
 
-Position _fix(LatLng p) => Position(
+Position _fix(LatLng p, double speed) => Position(
   latitude: p.latitude,
   longitude: p.longitude,
   timestamp: clock.now(),
@@ -114,7 +118,7 @@ Position _fix(LatLng p) => Position(
   altitudeAccuracy: 0,
   heading: 0,
   headingAccuracy: 0,
-  speed: 0,
+  speed: speed,
   speedAccuracy: 0,
 );
 
@@ -215,6 +219,69 @@ void main() {
       trip.stand(async, 3);
       trip.guide.periodic();
       expect(trip.said, isEmpty);
+    });
+  });
+
+  group('standing still (0.6.2 field test)', () {
+    test(
+      'after walking, "te detuviste" and the next step, then every 10 s',
+      () {
+        fakeAsync((async) {
+          final trip = _Trip();
+          trip.stand(async, 1);
+          trip.walk(async, _at(10), seconds: 10);
+          final before = trip.said.length;
+          trip.stand(async, 4);
+          expect(trip.said.length, before); // not yet
+          trip.stand(async, 2);
+          final stops = trip.said.where((s) => s.startsWith('Te detuviste'));
+          expect(stops, hasLength(1));
+          expect(
+            stops.single,
+            'Te detuviste. Cuando quieras, sigue recto unos 60 pasos.',
+          );
+          trip.stand(async, 7);
+          expect(
+            trip.said.where((s) => s.startsWith('Te detuviste')),
+            hasLength(1),
+          );
+          trip.stand(async, 4);
+          expect(
+            trip.said.where((s) => s.startsWith('Te detuviste')),
+            hasLength(2),
+          );
+          expect(trip.guide.stopped, isTrue);
+        });
+      },
+    );
+
+    test('waiting at the start is not stopping', () {
+      fakeAsync((async) {
+        final trip = _Trip();
+        trip.stand(async, 20);
+        expect(trip.said.where((s) => s.startsWith('Te detuviste')), isEmpty);
+        expect(trip.guide.stopped, isFalse);
+      });
+    });
+
+    test('no periodic update while stopped; walking again ends it', () {
+      fakeAsync((async) {
+        final trip = _Trip();
+        trip.stand(async, 1);
+        trip.walk(async, _at(10), seconds: 10);
+        trip.stand(async, 6);
+        final before = trip.said.length;
+        trip.guide.periodic();
+        async.elapse(const Duration(seconds: 1));
+        expect(trip.said.length, before);
+        trip.walk(async, _at(14), seconds: 4);
+        expect(trip.guide.stopped, isFalse);
+        final events = trip.log.drain()['events'] as List;
+        expect(
+          events.map((e) => e['type']),
+          containsAllInOrder(['stopped', 'walking_again']),
+        );
+      });
     });
   });
 }

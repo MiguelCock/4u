@@ -176,7 +176,7 @@ Two blind users walked the route with the non-admin account, on a phone with no 
 **Changes:**
 - **Heading:** `HeadingTracker.reliable` holds only for a gyroscope anchored by walking, or for the GPS course while walking a steady straight. Without a gyroscope, the heading is the GPS course while walking. An unreliable heading is not sent to positioning, gives no turn corrections, and can't decide a corner.
 - **Corners:** turns are spoken from the route's own bend, with no degrees ("Gira a la izquierda / un poco a la izquierda / Da media vuelta").
-- **Distances:** in steps (`stepLengthMeters` 0.7).
+- **Distances:** in steps (`stepLengthMeters` 0.5 since 0.6.2; 0.7 gave about half the steps a careful walker counted).
 - **Walking:** while walking, a trusted heading more than 50° off for 5 s gets one correction, then 10 s of quiet. No loops.
 - **Route loading:** the admin walk was silent for two legs because the route's 23 anchors were fetched one by one (~90 s on mobile data). They now load in parallel.
 
