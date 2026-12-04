@@ -48,9 +48,9 @@ void main() {
     });
 
     test('closer, but the same step count once rounded: quiet', () {
-      final leg = LegProgress()..reset(80); // about 110 steps
-      expect(leg.update(76), LegUpdate.quiet); // still about 110
-      expect(leg.update(70), LegUpdate.stepsAhead); // 100
+      final leg = LegProgress()..reset(102); // about 200 steps
+      expect(leg.update(98), LegUpdate.quiet); // still about 200
+      expect(leg.update(90), LegUpdate.stepsAhead); // 180
     });
 
     test('no change: keep walking', () {

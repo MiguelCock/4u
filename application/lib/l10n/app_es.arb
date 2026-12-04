@@ -598,6 +598,7 @@
   "adminGuideSectionTooltip": "Ayuda de esta página",
 
   "navKeepWalking": "Sigue caminando hacia adelante, unos {steps} pasos. Si no puedes avanzar, pide ayuda o termina la ruta.",
+  "navStopped": "Te detuviste. Cuando quieras, {instruction}",
 
   "mapConflictTitle": "Otro administrador cambió este punto",
   "mapConflictBody": "Desde que abriste \"{name}\", alguien más cambió:",

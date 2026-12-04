@@ -66,7 +66,7 @@ const Duration _kTickRequestTimeout = Duration(seconds: 8);
 /// marker either, so this fills them in without going back to "every ~1s
 /// tick" (that was the original, deliberately rejected design - still too
 /// frequent to be useful signal rather than noise).
-const Duration _kPeriodicAnnouncementInterval = Duration(seconds: 25);
+const Duration _kPeriodicAnnouncementInterval = Duration(seconds: 12);
 
 class NavigationScreen extends StatefulWidget {
   final Map<String, dynamic> route;
@@ -638,7 +638,9 @@ class _NavigationScreenState extends State<NavigationScreen>
       'target_distance_m': _guide.lastTargetDistance,
       'target_bearing': _guide.lastTargetBearing,
       'turn': _guide.lastTurn,
-      'guidance': _guide.walking ? 'walking' : 'orienting',
+      'guidance': _guide.stopped
+          ? 'stopped'
+          : (_guide.walking ? 'walking' : 'orienting'),
       ..._log.drain(),
       'correction': ?correction,
       'failure': ?failure,
@@ -711,7 +713,9 @@ class _NavigationScreenState extends State<NavigationScreen>
           'target_distance_m': _guide.lastTargetDistance,
           'target_bearing': _guide.lastTargetBearing,
           'position_source': _where.usedCorrected ? 'corrected' : 'raw',
-          'guidance': _guide.walking ? 'walking' : 'orienting',
+          'guidance': _guide.stopped
+              ? 'stopped'
+              : (_guide.walking ? 'walking' : 'orienting'),
           'gps_accuracy': position?.accuracy,
           'correction_error': _where.correctionError,
         },

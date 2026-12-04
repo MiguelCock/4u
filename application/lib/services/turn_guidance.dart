@@ -62,8 +62,10 @@ class SlowTurnCue extends GuidanceCue {
 }
 
 /// Average step length (meters) used to speak distances as steps, which the
-/// user test asked for instead of meters.
-const double stepLengthMeters = 0.7;
+/// user test asked for instead of meters. 0.7 m made a 36 m leg "about 50
+/// steps" when the tester counted about 80: walking carefully, with a cane
+/// or guided, steps are shorter (0.6.2 field test, 2026-12-04).
+const double stepLengthMeters = 0.5;
 
 /// [meters] as a rough number of steps: exact under 10, then to 5, then to
 /// 10 - a GPS-derived distance jitters too much for more.
