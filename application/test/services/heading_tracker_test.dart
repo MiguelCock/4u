@@ -116,18 +116,19 @@ void main() {
 
     test('real walking still does', () {
       // Trip 72294926: ±9 m, about 5 m walked in 5 s.
+      // 90° off the start, so it needs 10 s of steady walking (EAFIT).
       final t = facingNorth();
-      for (var s = 1; s <= 10; s++) {
+      for (var s = 1; s <= 12; s++) {
         t.gpsCourse(90, 1.1, _at(s.toDouble()), accuracy: 9, movedMeters: 5);
       }
-      expect(t.reliable(_at(10)), isTrue);
+      expect(t.reliable(_at(12)), isTrue);
       expect(signedTurn(t.value!, 90).abs(), lessThan(40));
     });
 
     test('a walking anchor stops counting after 2 minutes', () {
       final t = facingNorth();
       for (var s = 1; s <= 4; s++) {
-        t.gpsCourse(90, 1.1, _at(s.toDouble()), accuracy: 9, movedMeters: 5);
+        t.gpsCourse(30, 1.1, _at(s.toDouble()), accuracy: 9, movedMeters: 5);
       }
       expect(t.reliable(_at(120)), isTrue);
       expect(t.reliable(_at(125)), isFalse);
@@ -228,8 +229,76 @@ void main() {
     expect(t.hasGyroscope, isTrue);
     expect(t.reliable(_at(1)), isFalse);
     for (var s = 1; s <= 4; s++) {
-      t.gpsCourse(90, 1.1, _at(s.toDouble()));
+      t.gpsCourse(40, 1.1, _at(s.toDouble()));
     }
     expect(t.reliable(_at(60)), isTrue);
+  });
+
+  group('EAFIT, 2026-12-04: GPS settling at the start', () {
+    HeadingTracker facingWest() {
+      final t = HeadingTracker();
+      t.accelerometer(0, 9.81, 0);
+      t.compass(280, _at(0));
+      t.gyro(0, 0, 0, _at(0));
+      t.gyro(0, 0, 0, _at(0.02));
+      return t;
+    }
+
+    test('a course 90° off the gyro and compass is not taken', () {
+      // Trip 3f587672's first seconds: walking west, GPS course south.
+      final t = facingWest();
+      const courses = {2: 197.0, 4: 186.0, 5: 178.0, 7: 177.0, 9: 178.0};
+      const more = {10: 189.0, 12: 226.0};
+      for (final e in {...courses, ...more}.entries) {
+        t.gyro(0, 0, 0, _at(e.key.toDouble()));
+        t.compass(285, _at(e.key.toDouble()));
+        t.gpsCourse(
+          e.value,
+          1.0,
+          _at(e.key.toDouble()),
+          accuracy: 6,
+          movedMeters: 5,
+        );
+      }
+      expect(signedTurn(t.value!, 280).abs(), lessThan(10));
+      expect(t.reliable(_at(12)), isFalse);
+    });
+
+    test('a course agreeing with the compass is taken at once', () {
+      final t = facingWest();
+      for (var s = 1; s <= 3; s++) {
+        t.gpsCourse(265, 1.0, _at(s.toDouble()), accuracy: 6, movedMeters: 5);
+      }
+      expect(t.reliable(_at(3)), isTrue);
+      expect(t.source, 'gyro+gps');
+    });
+
+    test('a wrong start is still corrected after 10 s of steady walking', () {
+      final t = facingWest(); // the compass was wrong: really walking south
+      for (var s = 1; s <= 11; s++) {
+        t.gyro(0, 0, 0, _at(s.toDouble()));
+        t.gpsCourse(
+          180 + (s.isEven ? 5 : -5),
+          1.0,
+          _at(s.toDouble()),
+          accuracy: 6,
+          movedMeters: 5,
+        );
+      }
+      expect(t.reliable(_at(11)), isTrue);
+      expect(signedTurn(t.value!, 180).abs(), lessThan(10));
+    });
+
+    test('after the first anchor, courses count as before', () {
+      final t = facingWest();
+      for (var s = 1; s <= 3; s++) {
+        t.gpsCourse(270, 1.0, _at(s.toDouble()), accuracy: 6, movedMeters: 5);
+      }
+      for (var s = 4; s <= 10; s++) {
+        t.gyro(0, 0, 0, _at(s.toDouble()));
+        t.gpsCourse(330, 1.0, _at(s.toDouble()), accuracy: 6, movedMeters: 5);
+      }
+      expect(signedTurn(t.value!, 330).abs(), lessThan(10));
+    });
   });
 }
